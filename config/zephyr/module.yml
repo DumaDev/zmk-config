@@ -2,4 +2,4 @@ name: corne_custom_oled
 build:
   cmake: .
   settings:
-    board_root: ..
+    board_root: .
