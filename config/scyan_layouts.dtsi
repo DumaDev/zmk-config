@@ -1,0 +1,84 @@
+#include "scyan_symbols.dtsi"
+
+/ {
+    scyan_layouts {
+        compatible = "scyan,layouts";
+
+        /* Left half: engineering instrument panel, portrait canvas rotated to landscape. */
+        display_1_active: layout_display_1_active {
+            compatible = "scyan,display-layout";
+            display-name = "Corne Engineering Panel";
+            width = <32>;
+            height = <128>;
+            rotation = <90>;
+            idle-timeout-ms = <30000>;
+
+            brand {
+                compatible = "scyan,widget-branding";
+                x = <0>; y = <2>; width = <32>; height = <8>;
+                mode = <1>;
+                custom-text = "ENG // CORNE";
+            };
+
+            output {
+                compatible = "scyan,widget-output";
+                x = <1>; y = <17>; width = <12>; height = <11>;
+                mode = <1>;
+                text-entries = "USB", "BT1", "BT2", "BT3", "BT4", "BT5";
+            };
+
+            battery {
+                compatible = "scyan,widget-battery";
+                x = <17>; y = <17>; width = <14>; height = <10>;
+                mode = <1>;
+            };
+
+            layer {
+                compatible = "scyan,widget-layer";
+                x = <1>; y = <37>; width = <30>; height = <14>;
+                mode = <1>;
+                text-entries = "DEFAULT", "DVORAK", "LOWER", "RAISE", "ADJUST";
+            };
+
+            split {
+                compatible = "scyan,widget-split";
+                x = <1>; y = <59>; width = <13>; height = <9>;
+                mode = <1>;
+            };
+
+            wpm {
+                compatible = "scyan,widget-wpm";
+                x = <1>; y = <78>; width = <30>; height = <10>;
+                mode = <1>;
+            };
+
+            brand_footer {
+                compatible = "scyan,widget-branding";
+                x = <0>; y = <112>; width = <32>; height = <8>;
+                mode = <1>;
+                custom-text = "SYSTEM READY";
+            };
+        };
+
+        /* Right half: Gengar from the supplied sprite, subtle 4-frame idle bob. */
+        display_2_active: layout_display_2_active {
+            compatible = "scyan,display-layout";
+            display-name = "Gengar Animation";
+            width = <32>;
+            height = <128>;
+            rotation = <90>;
+            idle-timeout-ms = <30000>;
+
+            gengar {
+                compatible = "scyan,widget-loop";
+                x = <0>; y = <48>; width = <32>; height = <32>;
+                enabled = <1>;
+                mode = <1>;
+                param1 = <220>;
+                param2 = <0>;
+                param3 = <4>;
+                symbols = <SYMBOL_GENGAR_0 SYMBOL_GENGAR_1 SYMBOL_GENGAR_2 SYMBOL_GENGAR_3>;
+            };
+        };
+    };
+};
