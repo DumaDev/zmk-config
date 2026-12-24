@@ -132,16 +132,16 @@
 
         adjust_layer {
             // -----------------------------------------------------------------------------------------
-            // |      |     |     |     |     |     |   |    | F1    |  F2   | F3    | F4    |      |
-            // | BTCLR | BT1 | BT2 | BT3 | BT5 | BT5 |   |   | F5  | F6  | F7  |  F8   |     |
-            // |      |     |     |     |   |     |   |     |   F9|  F10   |  F11   |  F12   | TOGGLE |
-            //                    |     |     |     |   |     |     |     |
+            // | RGB_TOG | RGB_ON | RGB_OFF | RGB_EFF | RGB_EFR | RGB_HUI |   | RGB_SPD | F1  | F2  | F3  | F4  |
+            // | BT_CLR  | BT_0   | BT_1    | BT_2    | BT_3    | BT_4    |   |         | F5  | F6  | F7  | F8  |
+            // | RGB_HUD | RGB_SAI| RGB_SAD | RGB_BRI | RGB_BRD | CYAN    |   |         | F9  | F10 | F11 | F12 | DVORAK |
+            //                              | RGB_SPI |         |         |   |         |     |     |
 
             bindings = <
-&rgb_ug RGB_TOG  &rgb_ug RGB_ON  &rgb_ug RGB_OFF  &rgb_ug RGB_EFF  &rgb_ug RGB_EFR  &rgb_ug RGB_HUI    &trans  &kp F1  &kp F2   &kp F3   &kp F4   &trans
+&rgb_ug RGB_TOG  &rgb_ug RGB_ON  &rgb_ug RGB_OFF  &rgb_ug RGB_EFF  &rgb_ug RGB_EFR  &rgb_ug RGB_HUI    &rgb_ug RGB_SPD  &kp F1  &kp F2   &kp F3   &kp F4   &trans
 &bt BT_CLR       &bt BT_SEL 0    &bt BT_SEL 1     &bt BT_SEL 2    &bt BT_SEL 3    &bt BT_SEL 4      &trans  &kp F5  &kp F6   &kp F7   &kp F8   &trans
 &rgb_ug RGB_HUD  &rgb_ug RGB_SAI &rgb_ug RGB_SAD  &rgb_ug RGB_BRI &rgb_ug RGB_BRD &rgb_ug RGB_COLOR_HSB(200,100,100)  &trans  &kp F9  &kp F10  &kp F11  &kp F12  &tog DVORAK
-                                        &rgb_ug RGB_SPI  &rgb_ug RGB_SPD  &trans       &trans  &trans  &trans
+                                        &rgb_ug RGB_SPI  &trans          &trans       &trans  &trans  &trans
             >;
         };
     };
