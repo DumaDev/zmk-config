@@ -7,6 +7,7 @@
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/rgb.h>
 
 #define DEFAULT 0
 #define DVORAK 1
@@ -137,10 +138,10 @@
             //                    |     |     |     |   |     |     |     |
 
             bindings = <
-&trans      &trans        &trans        &trans        &trans        &trans          &trans  &kp F1  &kp F2   &kp F3   &kp F4   &trans
-&bt BT_CLR  &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4    &trans  &kp F5  &kp F6   &kp F7   &kp F8   &trans
-&trans      &trans        &trans        &trans        &trans        &trans          &trans  &kp F9  &kp F10  &kp F11  &kp F12  &tog DVORAK
-                                        &trans        &trans        &trans          &trans  &trans  &trans
+&rgb_ug RGB_TOG  &rgb_ug RGB_ON  &rgb_ug RGB_OFF  &rgb_ug RGB_EFF  &rgb_ug RGB_EFR  &rgb_ug RGB_HUI    &trans  &kp F1  &kp F2   &kp F3   &kp F4   &trans
+&bt BT_CLR       &bt BT_SEL 0    &bt BT_SEL 1     &bt BT_SEL 2    &bt BT_SEL 3    &bt BT_SEL 4      &trans  &kp F5  &kp F6   &kp F7   &kp F8   &trans
+&rgb_ug RGB_HUD  &rgb_ug RGB_SAI &rgb_ug RGB_SAD  &rgb_ug RGB_BRI &rgb_ug RGB_BRD &rgb_ug RGB_COLOR_HSB(200,100,100)  &trans  &kp F9  &kp F10  &kp F11  &kp F12  &tog DVORAK
+                                        &rgb_ug RGB_SPI  &rgb_ug RGB_SPD  &trans       &trans  &trans  &trans
             >;
         };
     };
