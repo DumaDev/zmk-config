@@ -1,53 +1,119 @@
 /*
- * Custom split OLED UI for the Corne (SSD1306, 128x32), ZMK v0.3 / LVGL 8.
- * Central: active layer status.
- * Peripheral: Gengar with a simple eye-blink animation.
+ * Corne split OLED UI for ZMK v0.3 / LVGL 8.
+ * Central: compact engineering instrument panel.
+ * Peripheral: animated monochrome Gengar sprite from the user's GIF.
  */
 #include <zephyr/kernel.h>
 #include <stdio.h>
 #include <lvgl.h>
 #include <zmk/display/status_screen.h>
 #include <zmk/keymap.h>
+#include <zmk/endpoints.h>
+#include "gengar_frames.h"
 
 #if !defined(CONFIG_ZMK_SPLIT) || defined(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 
 static lv_obj_t *layer_label;
+static lv_obj_t *output_label;
 static struct k_work_delayable refresh_work;
 
+static void make_logo(lv_obj_t *screen) {
+    lv_obj_t *chip = lv_obj_create(screen);
+    lv_obj_set_size(chip, 17, 19);
+    lv_obj_set_pos(chip, 4, 6);
+    lv_obj_set_style_radius(chip, 2, LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(chip, LV_OPA_TRANSP, LV_PART_MAIN);
+    lv_obj_set_style_border_width(chip, 1, LV_PART_MAIN);
+    lv_obj_set_style_border_color(chip, lv_color_white(), LV_PART_MAIN);
+    lv_obj_clear_flag(chip, LV_OBJ_FLAG_SCROLLABLE);
+
+    lv_obj_t *core = lv_obj_create(screen);
+    lv_obj_set_size(core, 7, 7);
+    lv_obj_set_pos(core, 9, 12);
+    lv_obj_set_style_radius(core, LV_RADIUS_CIRCLE, LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(core, LV_OPA_TRANSP, LV_PART_MAIN);
+    lv_obj_set_style_border_width(core, 1, LV_PART_MAIN);
+    lv_obj_set_style_border_color(core, lv_color_white(), LV_PART_MAIN);
+    lv_obj_clear_flag(core, LV_OBJ_FLAG_SCROLLABLE);
+
+    /* Four pairs of chip pins form a compact engineering/circuit emblem. */
+    for (int i = 0; i < 3; i++) {
+        lv_obj_t *pin_l = lv_obj_create(screen);
+        lv_obj_set_size(pin_l, 4, 1);
+        lv_obj_set_pos(pin_l, 0, 9 + (i * 6));
+        lv_obj_set_style_bg_color(pin_l, lv_color_white(), LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(pin_l, LV_OPA_COVER, LV_PART_MAIN);
+        lv_obj_set_style_border_width(pin_l, 0, LV_PART_MAIN);
+        lv_obj_clear_flag(pin_l, LV_OBJ_FLAG_SCROLLABLE);
+
+        lv_obj_t *pin_r = lv_obj_create(screen);
+        lv_obj_set_size(pin_r, 4, 1);
+        lv_obj_set_pos(pin_r, 21, 9 + (i * 6));
+        lv_obj_set_style_bg_color(pin_r, lv_color_white(), LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(pin_r, LV_OPA_COVER, LV_PART_MAIN);
+        lv_obj_set_style_border_width(pin_r, 0, LV_PART_MAIN);
+        lv_obj_clear_flag(pin_r, LV_OBJ_FLAG_SCROLLABLE);
+    }
+}
+
 static void refresh_central(struct k_work *work) {
-    if (layer_label == NULL) {
+    if (layer_label == NULL || output_label == NULL) {
         return;
     }
 
     zmk_keymap_layer_index_t index = zmk_keymap_highest_layer_active();
     const char *name = zmk_keymap_layer_name(zmk_keymap_layer_index_to_id(index));
-    char text[24];
+    char layer_text[20];
 
     if (name != NULL && name[0] != '\0') {
-        snprintf(text, sizeof(text), "LAYER %s", name);
+        snprintf(layer_text, sizeof(layer_text), "KEY  %s", name);
     } else {
-        snprintf(text, sizeof(text), "LAYER %u", (unsigned int)index);
+        snprintf(layer_text, sizeof(layer_text), "KEY  %u", (unsigned int)index);
     }
+    lv_label_set_text(layer_label, layer_text);
 
-    lv_label_set_text(layer_label, text);
-    k_work_reschedule(&refresh_work, K_MSEC(350));
+    struct zmk_endpoint_instance endpoint = zmk_endpoints_selected();
+    lv_label_set_text(output_label,
+                      endpoint.transport == ZMK_TRANSPORT_BLE ? "LINK  BT" : "LINK  USB");
+
+    k_work_reschedule(&refresh_work, K_MSEC(500));
 }
 
 lv_obj_t *zmk_display_status_screen(void) {
     lv_obj_t *screen = lv_obj_create(NULL);
     lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_style_pad_all(screen, 0, LV_PART_MAIN);
+    lv_obj_set_style_border_width(screen, 0, LV_PART_MAIN);
+
+    make_logo(screen);
 
     lv_obj_t *title = lv_label_create(screen);
-    lv_label_set_text(title, "CORNE // ZMK");
-    lv_obj_align(title, LV_ALIGN_TOP_LEFT, 2, 0);
+    lv_label_set_text(title, "ENGINEERING");
+    lv_obj_set_pos(title, 28, 2);
+
+    lv_obj_t *subtitle = lv_label_create(screen);
+    lv_label_set_text(subtitle, "CORNE // SYSTEM");
+    lv_obj_set_pos(subtitle, 28, 10);
+
+    lv_obj_t *divider = lv_obj_create(screen);
+    lv_obj_set_size(divider, 96, 1);
+    lv_obj_set_pos(divider, 28, 19);
+    lv_obj_set_style_bg_color(divider, lv_color_white(), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(divider, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_border_width(divider, 0, LV_PART_MAIN);
+    lv_obj_clear_flag(divider, LV_OBJ_FLAG_SCROLLABLE);
 
     layer_label = lv_label_create(screen);
-    lv_label_set_text(layer_label, "LAYER --");
-    lv_obj_align(layer_label, LV_ALIGN_CENTER, 2, 0);
+    lv_label_set_text(layer_label, "KEY  DEFAULT");
+    lv_obj_set_pos(layer_label, 28, 21);
 
-    lv_obj_t *footer = lv_label_create(screen);
-    lv_label_set_text(footer, "RGB READY");
-    lv_obj_align(footer, LV_ALIGN_BOTTOM_LEFT, 2, 0);
+    output_label = lv_label_create(screen);
+    lv_label_set_text(output_label, "LINK  USB");
+    lv_obj_set_pos(output_label, 82, 21);
+
+    lv_obj_t *rgb_label = lv_label_create(screen);
+    lv_label_set_text(rgb_label, "RGB *");
+    lv_obj_set_pos(rgb_label, 4, 27);
 
     k_work_init_delayable(&refresh_work, refresh_central);
     k_work_schedule(&refresh_work, K_MSEC(100));
@@ -56,91 +122,27 @@ lv_obj_t *zmk_display_status_screen(void) {
 
 #else
 
-static lv_obj_t *gengar_left_eye;
-static lv_obj_t *gengar_right_eye;
-static bool gengar_eyes_open = true;
-
-/*
- * The SSD1306 monochrome output is visibly polarity-inverted relative to
- * the LVGL color names in this build: black LVGL shapes appear lit.
- * Swap the shape colors so the body contrasts with the display background.
- */
-static void make_gengar_body(lv_obj_t *obj, lv_coord_t radius) {
-    lv_obj_set_style_bg_color(obj, lv_color_black(), LV_PART_MAIN);
-    lv_obj_set_style_bg_opa(obj, LV_OPA_COVER, LV_PART_MAIN);
-    lv_obj_set_style_border_width(obj, 0, LV_PART_MAIN);
-    lv_obj_set_style_radius(obj, radius, LV_PART_MAIN);
-    lv_obj_clear_flag(obj, LV_OBJ_FLAG_SCROLLABLE);
-}
-
-static void make_gengar_detail(lv_obj_t *obj, lv_coord_t radius) {
-    lv_obj_set_style_bg_color(obj, lv_color_white(), LV_PART_MAIN);
-    lv_obj_set_style_bg_opa(obj, LV_OPA_COVER, LV_PART_MAIN);
-    lv_obj_set_style_border_width(obj, 0, LV_PART_MAIN);
-    lv_obj_set_style_radius(obj, radius, LV_PART_MAIN);
-    lv_obj_clear_flag(obj, LV_OBJ_FLAG_SCROLLABLE);
-}
-
+static lv_obj_t *gengar_image;
+static uint8_t gengar_frame_index;
 static void animate_gengar(lv_timer_t *timer) {
-    if (gengar_left_eye == NULL || gengar_right_eye == NULL) {
-        return;
-    }
-
-    gengar_eyes_open = !gengar_eyes_open;
-    if (gengar_eyes_open) {
-        lv_obj_set_size(gengar_left_eye, 5, 7);
-        lv_obj_set_size(gengar_right_eye, 5, 7);
-    } else {
-        lv_obj_set_size(gengar_left_eye, 7, 2);
-        lv_obj_set_size(gengar_right_eye, 7, 2);
-    }
+    gengar_frame_index = (gengar_frame_index + 1) % GENGAR_FRAME_COUNT;
+    lv_img_set_src(gengar_image, &gengar_frames[gengar_frame_index]);
 }
 
 lv_obj_t *zmk_display_status_screen(void) {
     lv_obj_t *screen = lv_obj_create(NULL);
     lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_style_pad_all(screen, 0, LV_PART_MAIN);
+    lv_obj_set_style_border_width(screen, 0, LV_PART_MAIN);
 
-    lv_obj_t *title = lv_label_create(screen);
-    lv_label_set_text(title, "GENGAR");
-    lv_obj_align(title, LV_ALIGN_TOP_LEFT, 2, 0);
+    gengar_image = lv_img_create(screen);
+    lv_img_set_src(gengar_image, &gengar_frames[0]);
+    lv_obj_set_style_img_recolor(gengar_image, lv_color_white(), LV_PART_MAIN);
+    lv_obj_set_style_img_recolor_opa(gengar_image, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_center(gengar_image);
 
-    lv_obj_t *footer = lv_label_create(screen);
-    lv_label_set_text(footer, "CORNE // ONLINE");
-    lv_obj_align(footer, LV_ALIGN_BOTTOM_LEFT, 2, 0);
-
-    /* Larger silhouette, positioned clear of the two text labels. */
-    lv_obj_t *body = lv_obj_create(screen);
-    lv_obj_set_size(body, 31, 23);
-    lv_obj_align(body, LV_ALIGN_RIGHT_MID, -3, 2);
-    make_gengar_body(body, 11);
-
-    lv_obj_t *left_spike = lv_obj_create(screen);
-    lv_obj_set_size(left_spike, 12, 12);
-    lv_obj_align_to(left_spike, body, LV_ALIGN_TOP_LEFT, 1, -5);
-    make_gengar_body(left_spike, 5);
-
-    lv_obj_t *right_spike = lv_obj_create(screen);
-    lv_obj_set_size(right_spike, 12, 12);
-    lv_obj_align_to(right_spike, body, LV_ALIGN_TOP_RIGHT, -1, -5);
-    make_gengar_body(right_spike, 5);
-
-    gengar_left_eye = lv_obj_create(screen);
-    lv_obj_set_size(gengar_left_eye, 5, 7);
-    lv_obj_align_to(gengar_left_eye, body, LV_ALIGN_TOP_LEFT, 7, 7);
-    make_gengar_detail(gengar_left_eye, 3);
-
-    gengar_right_eye = lv_obj_create(screen);
-    lv_obj_set_size(gengar_right_eye, 5, 7);
-    lv_obj_align_to(gengar_right_eye, body, LV_ALIGN_TOP_RIGHT, -7, 7);
-    make_gengar_detail(gengar_right_eye, 3);
-
-    lv_obj_t *mouth = lv_obj_create(screen);
-    lv_obj_set_size(mouth, 12, 2);
-    lv_obj_align_to(mouth, body, LV_ALIGN_BOTTOM_MID, 0, -5);
-    make_gengar_detail(mouth, 1);
-
-    lv_timer_create(animate_gengar, 700, NULL);
-
+    /* Eight sampled frames preserve the original idle motion with low flash use. */
+    lv_timer_create(animate_gengar, 120, NULL);
     return screen;
 }
 
