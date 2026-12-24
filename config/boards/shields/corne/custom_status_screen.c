@@ -1,7 +1,7 @@
 /*
  * Custom split OLED UI for the Corne (SSD1306, 128x32), ZMK v0.3 / LVGL 8.
  * Central: active layer status.
- * Peripheral: static Gengar built from native LVGL objects.
+ * Peripheral: Gengar with a simple eye-blink animation.
  */
 #include <zephyr/kernel.h>
 #include <stdio.h>
@@ -56,6 +56,10 @@ lv_obj_t *zmk_display_status_screen(void) {
 
 #else
 
+static lv_obj_t *gengar_left_eye;
+static lv_obj_t *gengar_right_eye;
+static bool gengar_eyes_open = true;
+
 static void make_white_shape(lv_obj_t *obj, lv_coord_t radius) {
     lv_obj_set_style_bg_color(obj, lv_color_white(), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(obj, LV_OPA_COVER, LV_PART_MAIN);
@@ -70,6 +74,21 @@ static void make_black_shape(lv_obj_t *obj, lv_coord_t radius) {
     lv_obj_set_style_border_width(obj, 0, LV_PART_MAIN);
     lv_obj_set_style_radius(obj, radius, LV_PART_MAIN);
     lv_obj_clear_flag(obj, LV_OBJ_FLAG_SCROLLABLE);
+}
+
+static void animate_gengar(lv_timer_t *timer) {
+    if (gengar_left_eye == NULL || gengar_right_eye == NULL) {
+        return;
+    }
+
+    gengar_eyes_open = !gengar_eyes_open;
+    if (gengar_eyes_open) {
+        lv_obj_set_size(gengar_left_eye, 5, 7);
+        lv_obj_set_size(gengar_right_eye, 5, 7);
+    } else {
+        lv_obj_set_size(gengar_left_eye, 7, 2);
+        lv_obj_set_size(gengar_right_eye, 7, 2);
+    }
 }
 
 lv_obj_t *zmk_display_status_screen(void) {
@@ -100,20 +119,23 @@ lv_obj_t *zmk_display_status_screen(void) {
     lv_obj_align_to(right_spike, body, LV_ALIGN_TOP_RIGHT, -1, -5);
     make_white_shape(right_spike, 5);
 
-    lv_obj_t *left_eye = lv_obj_create(screen);
-    lv_obj_set_size(left_eye, 5, 7);
-    lv_obj_align_to(left_eye, body, LV_ALIGN_TOP_LEFT, 6, 7);
-    make_black_shape(left_eye, 3);
+    gengar_left_eye = lv_obj_create(screen);
+    lv_obj_set_size(gengar_left_eye, 5, 7);
+    lv_obj_align_to(gengar_left_eye, body, LV_ALIGN_TOP_LEFT, 6, 7);
+    make_black_shape(gengar_left_eye, 3);
 
-    lv_obj_t *right_eye = lv_obj_create(screen);
-    lv_obj_set_size(right_eye, 5, 7);
-    lv_obj_align_to(right_eye, body, LV_ALIGN_TOP_RIGHT, -6, 7);
-    make_black_shape(right_eye, 3);
+    gengar_right_eye = lv_obj_create(screen);
+    lv_obj_set_size(gengar_right_eye, 5, 7);
+    lv_obj_align_to(gengar_right_eye, body, LV_ALIGN_TOP_RIGHT, -6, 7);
+    make_black_shape(gengar_right_eye, 3);
 
     lv_obj_t *mouth = lv_obj_create(screen);
     lv_obj_set_size(mouth, 12, 2);
     lv_obj_align_to(mouth, body, LV_ALIGN_BOTTOM_MID, 0, -5);
     make_black_shape(mouth, 1);
+
+    /* Blink every 700 ms; no bitmap buffers or custom draw descriptors. */
+    lv_timer_create(animate_gengar, 700, NULL);
 
     return screen;
 }
