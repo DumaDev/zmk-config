@@ -14,6 +14,20 @@
 #define RAISE 3
 #define ADJUST 4
 
+/* Per half: 6 underglow LEDs + 21 per-key LEDs, wired as a single chain */
+&led_strip {
+    chain-length = <27>;
+};
+
+/*
+ * nice!view is disabled for now. D1 (P0.06) drives the RGB LEDs, so before
+ * enabling it again, move its CS wire to D0 (P0.08) and restore this node:
+ *
+ * &nice_view_spi {
+ *     cs-gpios = <&pro_micro 0 GPIO_ACTIVE_HIGH>;
+ * };
+ */
+
 / {
     behaviors {
         td_shift_caps: tap_dance_shift_caps {
