@@ -7,6 +7,11 @@
  */
 
 #include <zephyr/kernel.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
 #include <lvgl.h>
 
 #include <zmk/display/status_screen.h>
