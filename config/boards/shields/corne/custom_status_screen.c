@@ -60,16 +60,21 @@ static lv_obj_t *gengar_left_eye;
 static lv_obj_t *gengar_right_eye;
 static bool gengar_eyes_open = true;
 
-static void make_white_shape(lv_obj_t *obj, lv_coord_t radius) {
-    lv_obj_set_style_bg_color(obj, lv_color_white(), LV_PART_MAIN);
+/*
+ * The SSD1306 monochrome output is visibly polarity-inverted relative to
+ * the LVGL color names in this build: black LVGL shapes appear lit.
+ * Swap the shape colors so the body contrasts with the display background.
+ */
+static void make_gengar_body(lv_obj_t *obj, lv_coord_t radius) {
+    lv_obj_set_style_bg_color(obj, lv_color_black(), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(obj, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_set_style_border_width(obj, 0, LV_PART_MAIN);
     lv_obj_set_style_radius(obj, radius, LV_PART_MAIN);
     lv_obj_clear_flag(obj, LV_OBJ_FLAG_SCROLLABLE);
 }
 
-static void make_black_shape(lv_obj_t *obj, lv_coord_t radius) {
-    lv_obj_set_style_bg_color(obj, lv_color_black(), LV_PART_MAIN);
+static void make_gengar_detail(lv_obj_t *obj, lv_coord_t radius) {
+    lv_obj_set_style_bg_color(obj, lv_color_white(), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(obj, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_set_style_border_width(obj, 0, LV_PART_MAIN);
     lv_obj_set_style_radius(obj, radius, LV_PART_MAIN);
@@ -103,38 +108,37 @@ lv_obj_t *zmk_display_status_screen(void) {
     lv_label_set_text(footer, "CORNE // ONLINE");
     lv_obj_align(footer, LV_ALIGN_BOTTOM_LEFT, 2, 0);
 
-    /* Compact ghost silhouette on the right side of the 128x32 display. */
+    /* Larger silhouette, positioned clear of the two text labels. */
     lv_obj_t *body = lv_obj_create(screen);
-    lv_obj_set_size(body, 27, 22);
-    lv_obj_align(body, LV_ALIGN_RIGHT_MID, -4, 2);
-    make_white_shape(body, 11);
+    lv_obj_set_size(body, 31, 23);
+    lv_obj_align(body, LV_ALIGN_RIGHT_MID, -3, 2);
+    make_gengar_body(body, 11);
 
     lv_obj_t *left_spike = lv_obj_create(screen);
-    lv_obj_set_size(left_spike, 11, 11);
+    lv_obj_set_size(left_spike, 12, 12);
     lv_obj_align_to(left_spike, body, LV_ALIGN_TOP_LEFT, 1, -5);
-    make_white_shape(left_spike, 5);
+    make_gengar_body(left_spike, 5);
 
     lv_obj_t *right_spike = lv_obj_create(screen);
-    lv_obj_set_size(right_spike, 11, 11);
+    lv_obj_set_size(right_spike, 12, 12);
     lv_obj_align_to(right_spike, body, LV_ALIGN_TOP_RIGHT, -1, -5);
-    make_white_shape(right_spike, 5);
+    make_gengar_body(right_spike, 5);
 
     gengar_left_eye = lv_obj_create(screen);
     lv_obj_set_size(gengar_left_eye, 5, 7);
-    lv_obj_align_to(gengar_left_eye, body, LV_ALIGN_TOP_LEFT, 6, 7);
-    make_black_shape(gengar_left_eye, 3);
+    lv_obj_align_to(gengar_left_eye, body, LV_ALIGN_TOP_LEFT, 7, 7);
+    make_gengar_detail(gengar_left_eye, 3);
 
     gengar_right_eye = lv_obj_create(screen);
     lv_obj_set_size(gengar_right_eye, 5, 7);
-    lv_obj_align_to(gengar_right_eye, body, LV_ALIGN_TOP_RIGHT, -6, 7);
-    make_black_shape(gengar_right_eye, 3);
+    lv_obj_align_to(gengar_right_eye, body, LV_ALIGN_TOP_RIGHT, -7, 7);
+    make_gengar_detail(gengar_right_eye, 3);
 
     lv_obj_t *mouth = lv_obj_create(screen);
     lv_obj_set_size(mouth, 12, 2);
     lv_obj_align_to(mouth, body, LV_ALIGN_BOTTOM_MID, 0, -5);
-    make_black_shape(mouth, 1);
+    make_gengar_detail(mouth, 1);
 
-    /* Blink every 700 ms; no bitmap buffers or custom draw descriptors. */
     lv_timer_create(animate_gengar, 700, NULL);
 
     return screen;
