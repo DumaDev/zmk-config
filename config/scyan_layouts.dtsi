@@ -111,7 +111,7 @@
                 x = <0>; y = <48>; width = <32>; height = <32>;
                 enabled = <1>;
                 mode = <1>;
-                param1 = <260>;
+                param1 = <1000>;
                 param2 = <0>;
                 param3 = <4>;
                 symbols = <SYMBOL_GENGAR_0 SYMBOL_GENGAR_1 SYMBOL_GENGAR_2 SYMBOL_GENGAR_3>;
