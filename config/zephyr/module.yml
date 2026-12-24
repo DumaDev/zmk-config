@@ -1,0 +1,4 @@
+name: corne_custom_oled
+build:
+  settings:
+    board_root: .
