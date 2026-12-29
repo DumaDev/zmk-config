@@ -1,5 +1,4 @@
 #include "corne.dtsi"
-#include "../../../config/scyan_layouts.dtsi"
 
 &default_transform {
     col-offset = <6>;
@@ -18,10 +17,4 @@
         , <&pro_micro 20 GPIO_ACTIVE_HIGH>
         , <&pro_micro 21 GPIO_ACTIVE_HIGH>
         ;
-};
-
-/ {
-    chosen {
-        scyan,display-layout = &display_2_active;
-    };
 };
