@@ -1,5 +1,4 @@
 #include "corne.dtsi"
-#include "../../../config/scyan_layouts.dtsi"
 
 &kscan0 {
     col-gpios
@@ -10,10 +9,4 @@
         , <&pro_micro 15 GPIO_ACTIVE_HIGH>
         , <&pro_micro 14 GPIO_ACTIVE_HIGH>
         ;
-};
-
-/ {
-    chosen {
-        scyan,display-layout = &display_1_active;
-    };
 };
