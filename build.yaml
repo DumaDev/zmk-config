@@ -17,8 +17,8 @@
 #     artifact-name: corne_left_with_logging
 #
 ---
-# Uses the Corne default I2C OLED plus the Scyan per-half display layouts.
-# EXTRA_DTC_OVERLAY_FILE adds our custom chosen/layout nodes to the upstream shield.
+# Uses the upstream Corne I2C OLED with ZMK's built-in status screen.
+# EXTRA_DTC_OVERLAY_FILE preserves the custom matrix pin and split transform settings.
 include:
   - board: nice_nano_v2
     shield: corne_left
