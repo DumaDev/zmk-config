@@ -50,21 +50,6 @@
                 text-entries = "QWERTY", "DVORAK", "LOWER", "RAISE", "ADJUST";
             };
 
-            speed_label {
-                compatible = "scyan,widget-branding";
-                x = <0>; y = <78>; width = <32>; height = <8>;
-                mode = <1>;
-                custom-text = "TYPING SPEED";
-            };
-
-            wpm {
-                compatible = "scyan,widget-wpm";
-                x = <0>; y = <91>; width = <32>; height = <18>;
-                mode = <1>;
-                param2 = <100>;
-                param3 = <1>;
-            };
-
             split {
                 compatible = "scyan,widget-split";
                 x = <0>; y = <117>; width = <32>; height = <8>;
